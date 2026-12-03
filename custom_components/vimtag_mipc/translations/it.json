@@ -97,7 +97,7 @@
         "name": "Sensibilità movimento (notte)"
       },
       "audio_level": {
-        "name": "Sensibilità suono (0 = spento)"
+        "name": "Sensibilità suono"
       },
       "speaker_volume": {
         "name": "Volume altoparlante"

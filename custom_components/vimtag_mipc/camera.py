@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from typing import TYPE_CHECKING
 
 from aiohttp import web
 
@@ -15,6 +16,9 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import VimtagConfigEntry
 from .client import VimtagClient, VimtagError
 from .const import CONF_FPS, DEFAULT_FPS, DOMAIN
+
+if TYPE_CHECKING:
+    from homeassistant.components.stream import Stream
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,6 +46,41 @@ class VimtagCamera(Camera):
             _LOGGER.debug("Streaming non disponibile: %s", err)
             return None
 
+    # L'indirizzo RTMP contiene un codice valido per una sola apertura: quando lo
+    # streaming si ferma (nessuno lo guarda) o va in errore, Home Assistant
+    # riproverebbe all'infinito lo stesso indirizzo ormai scaduto.
+
+    @staticmethod
+    def _stream_running(stream: Stream) -> bool:
+        thread = getattr(stream, "_thread", None)
+        return thread is not None and thread.is_alive()
+
+    async def _async_refresh_stream(self, stream: Stream) -> None:
+        running = self._stream_running(stream)
+        if running and stream.available:
+            return
+        url = await self.stream_source()
+        if not url or url == stream.source:
+            return
+        _LOGGER.debug("Nuovo indirizzo dello streaming (%s)", "riavvio" if running else "fermo")
+        if running:
+            stream.update_source(url)
+        else:
+            stream.source = url
+
+    async def async_create_stream(self) -> Stream | None:
+        stream = await super().async_create_stream()
+        if stream is not None:
+            await self._async_refresh_stream(stream)
+        return stream
+
+    def _handle_coordinator_update(self) -> None:
+        self.async_write_ha_state()
+        stream = self.stream
+        if stream is not None and self._stream_running(stream) and not stream.available:
+            # streaming in errore: nuovo indirizzo senza aspettare chi guarda
+            self.hass.async_create_task(self._async_refresh_stream(stream))
+
     def __init__(self, entry: VimtagConfigEntry, client: VimtagClient) -> None:
         super().__init__()
         self._client = client
@@ -55,19 +94,21 @@ class VimtagCamera(Camera):
             serial_number=client.device_id,
         )
         self._last_image: bytes | None = None
+        # riferimento diretto: durante un ricaricamento entry.runtime_data sparisce
+        self._coordinator = entry.runtime_data.coordinator
 
     @property
     def available(self) -> bool:
         # segue la lettura periodica (ogni 60 s), non il singolo fotogramma:
         # una foto fallita (es. durante l'avvio) non deve rendere la telecamera
         # non disponibile, altrimenti le plance smettono di chiedere immagini
-        return self._entry.runtime_data.coordinator.last_update_success
+        return self._coordinator.last_update_success
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         self.async_on_remove(
-            self._entry.runtime_data.coordinator.async_add_listener(
-                self.async_write_ha_state
+            self._coordinator.async_add_listener(
+                self._handle_coordinator_update
             )
         )
 

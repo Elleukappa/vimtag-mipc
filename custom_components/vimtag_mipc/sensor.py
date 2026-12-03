@@ -24,9 +24,11 @@ from .entity import VimtagEntity
 def _boot_time(data: dict[str, Any]) -> datetime | None:
     text = (data.get("props") or {}).get("t_boot", "")
     try:  # "2026-12-03 14:24:40.000-00:00"
-        return datetime.strptime(text[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+        boot = datetime.strptime(text[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
     except ValueError:
         return None
+    # senza internet (NTP) alcune telecamere ripartono dal 1970: ora non valida
+    return boot if boot.year >= 2001 else None
 
 
 def _wifi(data: dict[str, Any]) -> int | None:

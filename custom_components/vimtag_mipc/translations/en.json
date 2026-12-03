@@ -97,7 +97,7 @@
         "name": "Motion sensitivity (night)"
       },
       "audio_level": {
-        "name": "Sound sensitivity (0 = off)"
+        "name": "Sound sensitivity"
       },
       "speaker_volume": {
         "name": "Speaker volume"
