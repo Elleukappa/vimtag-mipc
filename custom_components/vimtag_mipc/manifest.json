@@ -1,6 +1,10 @@
 {
   "domain": "vimtag_mipc",
   "name": "Vimtag / MIPC Camera",
+  "categories": [
+    "security_safety.cameras",
+    "sensors.motion_presence"
+  ],
   "codeowners": [
     "@Elleukappa"
   ],
