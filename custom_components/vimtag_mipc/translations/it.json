@@ -1,0 +1,186 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Telecamere Vimtag / MIPC trovate",
+        "description": "Ho trovato {count} telecamere non ancora configurate nella rete di Home Assistant. Scegline una, oppure inseriscine una a mano.",
+        "data": {
+          "camera": "Telecamera"
+        }
+      },
+      "camera": {
+        "title": "Aggiungi telecamera",
+        "description": "Telecamera {host} (ID {device_id}, firmware {firmware}). Inserisci la password che usi per la sua pagina web.",
+        "data": {
+          "name": "Nome",
+          "password": "Password della telecamera"
+        }
+      },
+      "manual": {
+        "title": "Telecamera Vimtag / MIPC",
+        "description": "Per telecamere Vimtag senza RTSP né ONVIF. Inserisci l'indirizzo IP e la password che usi per la pagina web della telecamera: l'ID dispositivo viene letto in automatico.",
+        "data": {
+          "host": "Indirizzo IP",
+          "password": "Password della telecamera",
+          "name": "Nome (facoltativo)"
+        }
+      },
+      "reconfigure": {
+        "title": "Nuovo indirizzo IP",
+        "description": "Se la telecamera ha cambiato indirizzo, inserisci quello nuovo. Consiglio: riserva un indirizzo fisso alla telecamera nel router.",
+        "data": {
+          "host": "Indirizzo IP"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nuova password",
+        "description": "La telecamera ha rifiutato la password: inserisci quella attuale.",
+        "data": {
+          "password": "Password della telecamera"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Password non valida.",
+      "cannot_connect": "Impossibile collegarsi alla telecamera o ottenere un'immagine.",
+      "not_found": "A questo indirizzo non risponde una telecamera Vimtag / MIPC.",
+      "wrong_camera": "A questo indirizzo c'è un'altra telecamera."
+    },
+    "abort": {
+      "already_configured": "Questa telecamera è già configurata (indirizzo aggiornato).",
+      "reauth_successful": "Password aggiornata.",
+      "reconfigure_successful": "Indirizzo aggiornato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni telecamera",
+        "data": {
+          "fps": "Fotogrammi al secondo (vista a immagini)",
+          "motion_off_delay": "Secondi in cui 'Movimento' resta acceso dopo la fine del movimento"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "motion": {
+        "name": "Movimento"
+      },
+      "sound": {
+        "name": "Suono"
+      }
+    },
+    "button": {
+      "ptz_up": {
+        "name": "Su"
+      },
+      "ptz_down": {
+        "name": "Giù"
+      },
+      "ptz_left": {
+        "name": "Sinistra"
+      },
+      "ptz_right": {
+        "name": "Destra"
+      },
+      "reboot": {
+        "name": "Riavvia"
+      }
+    },
+    "number": {
+      "motion_level": {
+        "name": "Sensibilità movimento (giorno)"
+      },
+      "motion_level_night": {
+        "name": "Sensibilità movimento (notte)"
+      },
+      "audio_level": {
+        "name": "Sensibilità suono (0 = spento)"
+      },
+      "speaker_volume": {
+        "name": "Volume altoparlante"
+      },
+      "mic_level": {
+        "name": "Livello microfono"
+      },
+      "brightness": {
+        "name": "Luminosità immagine"
+      },
+      "contrast": {
+        "name": "Contrasto"
+      },
+      "saturation": {
+        "name": "Saturazione"
+      }
+    },
+    "select": {
+      "day_night": {
+        "name": "Modalità giorno/notte",
+        "state": {
+          "auto": "Automatica",
+          "day": "Giorno",
+          "night": "Notte"
+        }
+      }
+    },
+    "sensor": {
+      "wifi_quality": {
+        "name": "Qualità Wi-Fi"
+      },
+      "last_boot": {
+        "name": "Ultimo avvio"
+      },
+      "sd_card": {
+        "name": "Scheda SD"
+      },
+      "firmware": {
+        "name": "Firmware"
+      }
+    },
+    "switch": {
+      "flip": {
+        "name": "Capovolgi immagine"
+      },
+      "osd_time": {
+        "name": "Data e ora sull'immagine"
+      },
+      "alarm": {
+        "name": "Allarme"
+      }
+    }
+  },
+  "selector": {
+    "camera": {
+      "options": {
+        "manual": "Inserisci un indirizzo a mano"
+      }
+    }
+  },
+  "services": {
+    "request": {
+      "name": "Richiesta diretta (diagnostica)",
+      "description": "Invia un comando grezzo alla telecamera usando la sessione già aperta e restituisce la risposta. Solo per amministratori.",
+      "fields": {
+        "msg_type": {
+          "name": "Comando",
+          "description": "Nome del comando, es. ccm_alert_action_get."
+        },
+        "body": {
+          "name": "Parametri",
+          "description": "Parametri del comando (facoltativi)."
+        },
+        "device_id": {
+          "name": "ID dispositivo",
+          "description": "Telecamera a cui inviarlo (facoltativo se ce n'è una sola)."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "camera_not_found": {
+      "message": "Nessuna telecamera Vimtag caricata con questo ID dispositivo."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+request:
+  fields:
+    msg_type:
+      required: true
+      selector:
+        text:
+    body:
+      selector:
+        object:
+    device_id:
+      selector:
+        text:

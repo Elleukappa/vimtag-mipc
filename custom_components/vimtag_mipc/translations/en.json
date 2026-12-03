@@ -1,0 +1,186 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Vimtag / MIPC cameras found",
+        "description": "Found {count} cameras not configured yet on Home Assistant's network. Pick one, or enter one manually.",
+        "data": {
+          "camera": "Camera"
+        }
+      },
+      "camera": {
+        "title": "Add camera",
+        "description": "Camera {host} (ID {device_id}, firmware {firmware}). Enter the password you use for its web page.",
+        "data": {
+          "name": "Name",
+          "password": "Camera password"
+        }
+      },
+      "manual": {
+        "title": "Vimtag / MIPC camera",
+        "description": "For Vimtag cameras without RTSP or ONVIF. Enter the IP address and the password you use for the camera's web page: the device ID is read automatically.",
+        "data": {
+          "host": "IP address",
+          "password": "Camera password",
+          "name": "Name (optional)"
+        }
+      },
+      "reconfigure": {
+        "title": "New IP address",
+        "description": "If the camera changed address, enter the new one. Tip: reserve a fixed address for the camera in your router.",
+        "data": {
+          "host": "IP address"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New password",
+        "description": "The camera rejected the password: enter the current one.",
+        "data": {
+          "password": "Camera password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid password.",
+      "cannot_connect": "Cannot connect to the camera or get an image.",
+      "not_found": "No Vimtag / MIPC camera answers at this address.",
+      "wrong_camera": "A different camera answers at this address."
+    },
+    "abort": {
+      "already_configured": "This camera is already configured (address updated).",
+      "reauth_successful": "Password updated.",
+      "reconfigure_successful": "Address updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Camera options",
+        "data": {
+          "fps": "Frames per second (still-image view)",
+          "motion_off_delay": "Seconds 'Motion' stays on after motion ends"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "motion": {
+        "name": "Motion"
+      },
+      "sound": {
+        "name": "Sound"
+      }
+    },
+    "button": {
+      "ptz_up": {
+        "name": "Up"
+      },
+      "ptz_down": {
+        "name": "Down"
+      },
+      "ptz_left": {
+        "name": "Left"
+      },
+      "ptz_right": {
+        "name": "Right"
+      },
+      "reboot": {
+        "name": "Restart"
+      }
+    },
+    "number": {
+      "motion_level": {
+        "name": "Motion sensitivity (day)"
+      },
+      "motion_level_night": {
+        "name": "Motion sensitivity (night)"
+      },
+      "audio_level": {
+        "name": "Sound sensitivity (0 = off)"
+      },
+      "speaker_volume": {
+        "name": "Speaker volume"
+      },
+      "mic_level": {
+        "name": "Microphone level"
+      },
+      "brightness": {
+        "name": "Image brightness"
+      },
+      "contrast": {
+        "name": "Contrast"
+      },
+      "saturation": {
+        "name": "Saturation"
+      }
+    },
+    "select": {
+      "day_night": {
+        "name": "Day/night mode",
+        "state": {
+          "auto": "Automatic",
+          "day": "Day",
+          "night": "Night"
+        }
+      }
+    },
+    "sensor": {
+      "wifi_quality": {
+        "name": "Wi-Fi quality"
+      },
+      "last_boot": {
+        "name": "Last boot"
+      },
+      "sd_card": {
+        "name": "SD card"
+      },
+      "firmware": {
+        "name": "Firmware"
+      }
+    },
+    "switch": {
+      "flip": {
+        "name": "Flip image"
+      },
+      "osd_time": {
+        "name": "Date and time overlay"
+      },
+      "alarm": {
+        "name": "Alarm"
+      }
+    }
+  },
+  "selector": {
+    "camera": {
+      "options": {
+        "manual": "Enter an address manually"
+      }
+    }
+  },
+  "services": {
+    "request": {
+      "name": "Direct request (diagnostics)",
+      "description": "Sends a raw command to the camera over the open session and returns the reply. Administrators only.",
+      "fields": {
+        "msg_type": {
+          "name": "Command",
+          "description": "Command name, e.g. ccm_alert_action_get."
+        },
+        "body": {
+          "name": "Parameters",
+          "description": "Command parameters (optional)."
+        },
+        "device_id": {
+          "name": "Device ID",
+          "description": "Camera to send it to (optional with a single camera)."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "camera_not_found": {
+      "message": "No loaded Vimtag camera with this device ID."
+    }
+  }
+}
