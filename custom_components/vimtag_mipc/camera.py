@@ -15,7 +15,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import VimtagConfigEntry
 from .client import VimtagClient, VimtagError
-from .const import CONF_FPS, DEFAULT_FPS, DOMAIN
+from .const import CONF_FPS, CONF_STREAM_PROTO, DEFAULT_FPS, DEFAULT_STREAM_PROTO, DOMAIN
 
 if TYPE_CHECKING:
     from homeassistant.components.stream import Stream
@@ -39,14 +39,20 @@ class VimtagCamera(Camera):
     _attr_supported_features = CameraEntityFeature.STREAM
 
     async def stream_source(self) -> str | None:
-        """Video dal vivo vero (RTMP aperto su richiesta dalla telecamera)."""
+        """Video dal vivo vero (RTMP o RTSP aperto su richiesta dalla telecamera).
+
+        Il protocollo si sceglie nelle opzioni della telecamera: alcune (es.
+        babytone f300 v5.4.x) hanno un RTMP illeggibile da ffmpeg e lo
+        streaming funziona solo in RTSP (HEVC + AAC).
+        """
+        proto = str(self._entry.options.get(CONF_STREAM_PROTO, DEFAULT_STREAM_PROTO))
         try:
-            return await self._client.async_get_stream_url("rtmp")
+            return await self._client.async_get_stream_url(proto)
         except VimtagError as err:
             _LOGGER.debug("Streaming non disponibile: %s", err)
             return None
 
-    # L'indirizzo RTMP contiene un codice valido per una sola apertura: quando lo
+    # L'indirizzo dello streaming contiene un codice valido per una sola apertura: quando lo
     # streaming si ferma (nessuno lo guarda) o va in errore, Home Assistant
     # riproverebbe all'infinito lo stesso indirizzo ormai scaduto.
 

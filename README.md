@@ -7,7 +7,7 @@ Integrazione **locale** per le telecamere **Vimtag** (e altre basate sulla piatt
 ## Cosa fa
 
 - 🔎 **Trova da sola le telecamere** nella rete di Home Assistant: scegli quella da aggiungere e inserisci solo la password.
-- 🎥 **Video dal vivo** H.264 con audio (streaming RTMP aperto su richiesta, mostrato da Home Assistant in HLS) e foto istantanee.
+- 🎥 **Video dal vivo** con audio (streaming RTMP o RTSP - si sceglie nelle opzioni - aperto su richiesta, mostrato da Home Assistant in HLS) e foto istantanee.
 - 🏃 **Movimento** e 🔊 **Suono** in tempo reale, dagli eventi della telecamera.
 - ↔️ **Brandeggio**: pulsanti Su / Giù / Sinistra / Destra.
 - ⚙️ **Impostazioni**: sensibilità movimento giorno/notte, sensibilità suono, allarme, modalità giorno/notte, luminosità, contrasto, saturazione, volume altoparlante, livello microfono, immagine capovolta, data e ora sull'immagine, riavvio.
@@ -18,11 +18,12 @@ Ogni telecamera è un dispositivo separato: puoi aggiungerne quante vuoi.
 
 ## Telecamere compatibili
 
-Telecamere la cui pagina web (`http://IP-della-telecamera/`) è l'interfaccia **"mipc"** con accesso tramite *ID dispositivo* e password.
+Telecamere la cui pagina web (`http://IP-della-telecamera/`) è l'interfaccia **"mipc"** con accesso tramite *ID dispositivo* e password. In pratica basta che risponda `http://IP/ccm/ccm_info_get.js`: è la verifica che fa l'integrazione (la babytone f300, ad esempio, non ha pagina web).
 
 | Modello | Firmware | Stato |
 |---|---|---|
 | Vimtag CP3 | v5.1.10.1812141605 | ✅ provata |
+| Babytone 826 (f300) | v5.4.3.240911102821 | ✅ provata - usare l'opzione RTSP; snapshot vuoti |
 
 Hai provato un altro modello? Apri una segnalazione con modello e firmware.
 
@@ -44,7 +45,7 @@ Installazione manuale: copia `custom_components/vimtag_mipc` nella cartella `con
 - Se la telecamera cambia indirizzo IP: menu ⋮ della voce → **Riconfigura**. Consiglio: riserva un indirizzo fisso a ogni telecamera nel router (DHCP).
 - Se cambi la password della telecamera, Home Assistant smette di collegarsi e te la richiede da solo (notifica *Riautenticazione*).
 
-**Opzioni** (pulsante *Configura*): fotogrammi al secondo della vista a immagini e per quanti secondi *Movimento*/*Suono* restano accesi dopo l'evento.
+**Opzioni** (pulsante *Configura*): fotogrammi al secondo della vista a immagini, per quanti secondi *Movimento*/*Suono* restano accesi dopo l'evento e il protocollo del video dal vivo (RTMP o RTSP).
 
 ## Movimento e suono
 
@@ -57,7 +58,9 @@ Installazione manuale: copia `custom_components/vimtag_mipc` nella cartella `con
 ## Limiti
 
 - **Audio bidirezionale non disponibile**: il canale "parla" della telecamera usa un protocollo proprietario non documentato.
-- Il video passa da RTMP a HLS: qualche secondo di ritardo. WebRTC (go2rtc) con queste telecamere non funziona e Home Assistant ripiega da solo su HLS.
+- Il video passa da RTMP o RTSP a HLS: qualche secondo di ritardo. WebRTC (go2rtc) con queste telecamere non funziona e Home Assistant ripiega da solo su HLS.
+- **RTMP illeggibile su alcuni firmware** (es. babytone f300 v5.4.x): ffmpeg non lo decodifica; impostare **RTSP** nelle opzioni della telecamera (HEVC + AAC funziona bene).
+- **Snapshot vuoti su alcuni firmware** (es. babytone f300): `ccm_pic_get` risponde con 4 byte nulli; la vista a immagini resta vuota, ma video, eventi, PTZ e impostazioni funzionano.
 
 ## Servizio diagnostico
 

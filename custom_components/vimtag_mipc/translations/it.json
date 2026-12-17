@@ -42,7 +42,7 @@
     },
     "error": {
       "invalid_auth": "Password non valida.",
-      "cannot_connect": "Impossibile collegarsi alla telecamera o ottenere un'immagine.",
+      "cannot_connect": "Impossibile collegarsi alla telecamera.",
       "not_found": "A questo indirizzo non risponde una telecamera Vimtag / MIPC.",
       "wrong_camera": "A questo indirizzo c'è un'altra telecamera."
     },
@@ -58,7 +58,8 @@
         "title": "Opzioni telecamera",
         "data": {
           "fps": "Fotogrammi al secondo (vista a immagini)",
-          "motion_off_delay": "Secondi in cui 'Movimento' resta acceso dopo la fine del movimento"
+          "motion_off_delay": "Secondi in cui 'Movimento' resta acceso dopo la fine del movimento",
+          "stream_proto": "Protocollo del video dal vivo (RTMP o RTSP)"
         }
       }
     }

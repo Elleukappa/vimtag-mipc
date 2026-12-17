@@ -42,7 +42,7 @@
     },
     "error": {
       "invalid_auth": "Invalid password.",
-      "cannot_connect": "Cannot connect to the camera or get an image.",
+      "cannot_connect": "Cannot connect to the camera.",
       "not_found": "No Vimtag / MIPC camera answers at this address.",
       "wrong_camera": "A different camera answers at this address."
     },
@@ -58,7 +58,8 @@
         "title": "Camera options",
         "data": {
           "fps": "Frames per second (still-image view)",
-          "motion_off_delay": "Seconds 'Motion' stays on after motion ends"
+          "motion_off_delay": "Seconds 'Motion' stays on after motion ends",
+          "stream_proto": "Live video protocol (RTMP or RTSP)"
         }
       }
     }

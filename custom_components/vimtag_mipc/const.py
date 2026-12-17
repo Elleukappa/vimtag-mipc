@@ -6,6 +6,8 @@ CONF_FPS = "fps"
 DEFAULT_FPS = 2.0
 CONF_MOTION_OFF = "motion_off_delay"
 DEFAULT_MOTION_OFF = 10
+CONF_STREAM_PROTO = "stream_proto"
+DEFAULT_STREAM_PROTO = "rtmp"
 EVENT_TYPE = "vimtag_mipc_event"
 
 

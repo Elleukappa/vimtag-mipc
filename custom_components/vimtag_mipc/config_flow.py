@@ -28,8 +28,10 @@ from .const import (
     CONF_DEVICE_ID,
     CONF_FPS,
     CONF_MOTION_OFF,
+    CONF_STREAM_PROTO,
     DEFAULT_FPS,
     DEFAULT_MOTION_OFF,
+    DEFAULT_STREAM_PROTO,
     DOMAIN,
 )
 
@@ -83,11 +85,16 @@ class VimtagConfigFlow(ConfigFlow, domain=DOMAIN):
         client = VimtagClient(async_get_clientsession(self.hass), host, device_id, password)
         try:
             await client.login()
-            await client.async_get_snapshot()
         except VimtagAuthError:
             return "invalid_auth"
         except VimtagError:
             return "cannot_connect"
+        try:
+            await client.async_get_snapshot()
+        except VimtagError as err:
+            # alcune telecamere (es. babytone f300 v5.4.x) rispondono a
+            # ccm_pic_get con un payload vuoto: il resto funziona comunque
+            _LOGGER.warning("Snapshot non disponibile su %s: %s", host, err)
         return None
 
     async def _create(
@@ -272,7 +279,7 @@ class VimtagConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class VimtagOptionsFlow(OptionsFlow):
-    """Fotogrammi al secondo della vista a immagini e durata del sensore movimento."""
+    """Opzioni della telecamera: FPS vista a immagini, durata movimento e protocollo streaming."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -297,6 +304,18 @@ class VimtagOptionsFlow(OptionsFlow):
                         selector.NumberSelectorConfig(
                             min=5, max=300, step=5, mode=selector.NumberSelectorMode.BOX,
                             unit_of_measurement="s",
+                        )
+                    ),
+                    vol.Required(
+                        CONF_STREAM_PROTO,
+                        default=opts.get(CONF_STREAM_PROTO, DEFAULT_STREAM_PROTO),
+                    ): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                selector.SelectOptionDict(value="rtmp", label="RTMP"),
+                                selector.SelectOptionDict(value="rtsp", label="RTSP"),
+                            ],
+                            mode=selector.SelectSelectorMode.LIST,
                         )
                     ),
                 }
